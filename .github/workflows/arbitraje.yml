@@ -1,0 +1,58 @@
+name: Alerta Arbitraje USDT/ARS
+
+# Corre en la nube de GitHub, sin tu PC. Cada 15 minutos escanea y, si hay una
+# oportunidad sobre el umbral, te manda un push por ntfy.
+#
+# NOTA de minutos: en repos PRIVADOS los 2000 min/mes gratis NO alcanzan para
+# correr cada 15 min. Hacé el repo PÚBLICO (no hay nada sensible: el topic va en
+# Secrets) o subí el intervalo del cron a "*/30 * * * *".
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"      # cada 15 min (horario UTC)
+  workflow_dispatch: {}          # botón para correrlo a mano desde la pestaña Actions
+
+permissions:
+  contents: read
+
+# Evita que se pisen dos corridas y mantiene el estado coherente.
+concurrency:
+  group: arbitraje-alert
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Restaura el último estado guardado (para el cooldown anti-spam).
+      - name: Restaurar estado
+        uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: arb-state-${{ github.run_id }}
+          restore-keys: arb-state-
+
+      - name: Escanear y alertar
+        env:
+          NTFY_TOPIC:    ${{ secrets.NTFY_TOPIC }}
+          MIN_NET_PCT:   ${{ vars.MIN_NET_PCT   || '0.5' }}
+          MIN_MAKER_PCT: ${{ vars.MIN_MAKER_PCT || '0.8' }}
+          MAKER_ALERTS:  ${{ vars.MAKER_ALERTS  || '1' }}
+          AMOUNT_ARS:    ${{ vars.AMOUNT_ARS    || '1000000' }}
+          NETWORK:       ${{ vars.NETWORK       || 'TRC20' }}
+          COOLDOWN_MIN:  ${{ vars.COOLDOWN_MIN  || '60' }}
+        run: python alert_runner.py
+
+      # Guarda el estado actualizado para la próxima corrida.
+      - name: Guardar estado
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state.json
+          key: arb-state-${{ github.run_id }}

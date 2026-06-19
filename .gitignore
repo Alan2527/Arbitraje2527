@@ -1,0 +1,12 @@
+# Artefactos de runtime (no subir al repo)
+state.json
+history.db
+history.db-wal
+history.db-shm
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
