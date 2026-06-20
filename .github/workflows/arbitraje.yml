@@ -41,8 +41,8 @@ jobs:
       - name: Escanear y alertar
         env:
           NTFY_TOPIC:    ${{ secrets.NTFY_TOPIC }}
-          MIN_NET_PCT:   ${{ vars.MIN_NET_PCT   || '0.5' }}
-          MIN_MAKER_PCT: ${{ vars.MIN_MAKER_PCT || '0.8' }}
+          MIN_NET_PCT:   ${{ vars.MIN_NET_PCT   || '0.1' }}
+          MIN_MAKER_PCT: ${{ vars.MIN_MAKER_PCT || '0.1' }}
           MAKER_ALERTS:  ${{ vars.MAKER_ALERTS  || '1' }}
           AMOUNT_ARS:    ${{ vars.AMOUNT_ARS    || '1000000' }}
           NETWORK:       ${{ vars.NETWORK       || 'auto' }}
