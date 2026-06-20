@@ -16,7 +16,7 @@ precio único (Fiwind) se marca "maker no aplica".
 """
 
 import config
-from arbitrage import withdrawal_fee_usdt
+from arbitrage import resolve_network
 
 
 def _fees():
@@ -80,7 +80,10 @@ def maker_routes(books, ars_budget, network, limit=12):
                 continue
             b_maker = maker_applies(b) and b.best_buy_price > 0  # necesita lado ask
             internal = (a.base == b.base)
-            fee = 0.0 if internal else withdrawal_fee_usdt(a.base, network)
+            if internal:
+                used_net, fee = "interno", 0.0
+            else:
+                used_net, fee = resolve_network(a.base, network)
 
             a_ask, a_bid = a.best_buy_price, a.best_sell_price
             b_ask, b_bid = b.best_buy_price, b.best_sell_price
@@ -98,7 +101,7 @@ def maker_routes(books, ars_budget, network, limit=12):
             routes.append({
                 "buy": a.name, "buy_label": a.label, "buy_kind": a.kind,
                 "sell": b.name, "sell_label": b.label, "sell_kind": b.kind,
-                "internal": internal, "fee_usdt": fee,
+                "internal": internal, "fee_usdt": fee, "network": used_net,
                 "a_maker": a_maker, "b_maker": b_maker,
                 "buy_bid": round(a_bid, 2), "buy_ask": round(a_ask, 2),
                 "sell_bid": round(b_bid, 2), "sell_ask": round(b_ask, 2),

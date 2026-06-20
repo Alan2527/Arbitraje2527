@@ -118,6 +118,11 @@ No requiere instalar nada ni API keys: usa solo la librería estándar de Python
   de la **red** (TRC20 ≈ 1 USDT, BEP20 ≈ 0,5, ERC20 ≈ 5+). Cada ruta lo descuenta.
   Se configura en [`config.py`](config.py).
 
+- **Red automática:** con la red en **`auto`** (default), el sistema elige para
+  cada ruta la red **más barata** disponible para el exchange origen. Podés fijar
+  qué redes soporta cada exchange (y su fee real) en `WITHDRAWAL_FEE_OVERRIDES`,
+  para que `auto` elija solo entre las que realmente podés usar.
+
 - **Movimientos internos sin fee:** si comprás y vendés dentro de la misma base
   (ej: Binance spot ↔ Binance P2P), no hay transferencia on-chain → fee 0.
 

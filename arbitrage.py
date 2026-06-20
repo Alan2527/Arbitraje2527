@@ -13,11 +13,40 @@ import config
 from models import cost_to_buy, revenue_to_sell
 
 
+def _fee_for(base, network):
+    """Comisión de retiro (USDT) del exchange `base` por la red `network`."""
+    ov = config.WITHDRAWAL_FEE_OVERRIDES.get(base)
+    if isinstance(ov, dict):                       # override por red
+        if network in ov:
+            return float(ov[network])
+        return float(config.NETWORK_FEES.get(network, config.NETWORK_FEES.get("TRC20", 1.0)))
+    if isinstance(ov, (int, float)):               # override único (cualquier red)
+        return float(ov)
+    return float(config.NETWORK_FEES.get(network, config.NETWORK_FEES.get("TRC20", 1.0)))
+
+
+def _available_networks(base):
+    """Redes candidatas para un exchange: las de su override si las definió,
+    si no, todas las de NETWORK_FEES (la lista de redes 'usables')."""
+    ov = config.WITHDRAWAL_FEE_OVERRIDES.get(base)
+    if isinstance(ov, dict) and ov:
+        return list(ov.keys())
+    return list(config.NETWORK_FEES.keys()) or ["TRC20"]
+
+
+def resolve_network(base, network):
+    """Devuelve (red, fee_usdt) a usar. Si network == 'auto', elige la red con
+    menor comisión disponible para el exchange origen."""
+    if network and str(network).lower() == "auto":
+        nets = _available_networks(base)
+        best = min(nets, key=lambda n: _fee_for(base, n))
+        return best, _fee_for(base, best)
+    return network, _fee_for(base, network)
+
+
 def withdrawal_fee_usdt(base_exchange, network):
-    """Comisión de retiro (USDT) del exchange origen para la red dada."""
-    if base_exchange in config.WITHDRAWAL_FEE_OVERRIDES:
-        return config.WITHDRAWAL_FEE_OVERRIDES[base_exchange]
-    return config.NETWORK_FEES.get(network, config.NETWORK_FEES.get("TRC20", 1.0))
+    """Compat: comisión de retiro (USDT) del exchange origen para la red dada."""
+    return resolve_network(base_exchange, network)[1]
 
 
 class BuyRanking:
@@ -75,16 +104,20 @@ class Route:
         self.buy = book_a
         self.sell = book_b
         self.amount_ars = ars_budget
-        self.network = network
 
         # Compra depth-aware con todo el presupuesto.
         self.buy_fill = cost_to_buy(book_a.buy_ads, ars_budget)
         self.usdt_bought = self.buy_fill.usdt
         self.buy_price = self.buy_fill.avg_price
 
-        # Transferencia: si es la misma base, es interno (sin fee de red).
+        # Transferencia: interno (misma base) = sin fee. Si la red es "auto",
+        # se elige la más barata para el exchange origen.
         self.internal = (book_a.base == book_b.base)
-        self.fee_usdt = 0.0 if self.internal else withdrawal_fee_usdt(book_a.base, network)
+        if self.internal:
+            self.network = "interno"
+            self.fee_usdt = 0.0
+        else:
+            self.network, self.fee_usdt = resolve_network(book_a.base, network)
         self.usdt_after = max(0.0, self.usdt_bought - self.fee_usdt)
 
         # Venta depth-aware de lo que quedó.

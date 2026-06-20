@@ -45,7 +45,7 @@ jobs:
           MIN_MAKER_PCT: ${{ vars.MIN_MAKER_PCT || '0.8' }}
           MAKER_ALERTS:  ${{ vars.MAKER_ALERTS  || '1' }}
           AMOUNT_ARS:    ${{ vars.AMOUNT_ARS    || '1000000' }}
-          NETWORK:       ${{ vars.NETWORK       || 'TRC20' }}
+          NETWORK:       ${{ vars.NETWORK       || 'auto' }}
           COOLDOWN_MIN:  ${{ vars.COOLDOWN_MIN  || '60' }}
         run: python alert_runner.py
 

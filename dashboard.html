@@ -342,8 +342,9 @@ async function loadNetworks(){
   let opts;
   try{
     const nets = await (await fetch('/api/networks')).json();
-    opts = nets.map(n=>`<option ${n==='TRC20'?'selected':''}>${n}</option>`).join('');
-  }catch(e){ opts = '<option>TRC20</option>'; }
+    opts = '<option value="auto" selected>Auto (más barata)</option>'
+         + nets.map(n=>`<option value="${n}">${n}</option>`).join('');
+  }catch(e){ opts = '<option value="auto">Auto (más barata)</option><option>TRC20</option>'; }
   $('network').innerHTML = opts;
   if($('mNetwork')) $('mNetwork').innerHTML = opts;
 }
@@ -562,7 +563,7 @@ function renderMakerRec(d){
   if(!best){ rec.style.display='none'; return; }
   const pos = best.best_pct>0;
   rec.className = pos?'hero':'hero bad'; rec.style.display='block';
-  const transfer = best.internal?'movés USDT interno (sin fee red)':`transferí por <b>${d.network}</b> (fee ${best.fee_usdt} USDT)`;
+  const transfer = best.internal?'movés USDT interno (sin fee red)':`transferí por <b>${best.network}</b> (fee ${best.fee_usdt} USDT)`;
   rec.innerHTML = `
     <div class="sub" style="text-transform:uppercase;letter-spacing:.5px">Mejor jugada — ${VARLBL[best.best_key]}</div>
     <div class="big" style="color:${pos?'var(--green)':'var(--yellow)'}">${pos?'+':''}${best.best_pct.toFixed(2)}% neto</div>

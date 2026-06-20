@@ -132,7 +132,8 @@ def run_once(args):
 def main():
     p = argparse.ArgumentParser(description="Scanner de arbitraje USDT/ARS (híbrido)")
     p.add_argument("--amount", type=float, default=1_000_000)
-    p.add_argument("--network", default="TRC20")
+    p.add_argument("--network", default="auto",
+                   help="Red de transferencia, o 'auto' para la más barata por ruta")
     p.add_argument("--top", type=int, default=10)
     p.add_argument("--watch", type=int, default=0)
     p.add_argument("--only-spot", action="store_true")

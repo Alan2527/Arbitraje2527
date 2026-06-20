@@ -75,7 +75,7 @@ son opcionales (tienen default):
 | `MIN_MAKER_PCT` | `0.8` | Umbral % para la alerta **maker** (mejor precio, riesgo de no llenarse) |
 | `MAKER_ALERTS` | `1` | `0`/`off` desactiva las alertas maker |
 | `AMOUNT_ARS` | `1000000` | Presupuesto en ARS para el cálculo |
-| `NETWORK` | `TRC20` | Red de transferencia |
+| `NETWORK` | `auto` | Red de transferencia (`auto` = la más barata por ruta, o fijá `TRC20`/`BEP20`) |
 | `COOLDOWN_MIN` | `60` | Mínimos minutos entre avisos del mismo tipo |
 
 Recibís **dos tipos de push**: 🚨 *TAKER* (tomás ofertas, ejecución inmediata) y

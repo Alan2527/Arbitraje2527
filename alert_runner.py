@@ -114,7 +114,7 @@ def main():
     maker_thr = float(env("MIN_MAKER_PCT", "0.8"))
     maker_on = str(env("MAKER_ALERTS", "1")).lower() not in ("0", "off", "false", "no")
     amount = float(env("AMOUNT_ARS", "1000000"))
-    network = env("NETWORK", "TRC20")
+    network = env("NETWORK", "auto")
     cooldown = int(env("COOLDOWN_MIN", "60")) * 60
     server = env("NTFY_SERVER", "https://ntfy.sh")
     state_path = env("STATE_FILE", "state.json")

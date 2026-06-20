@@ -4,6 +4,9 @@ history.db
 history.db-wal
 history.db-shm
 
+# Lanzador local (ruta específica de esta PC)
+*.bat
+
 # Python
 __pycache__/
 *.pyc

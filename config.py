@@ -32,17 +32,22 @@ NETWORK_FEES = {
     "ERC20":  5.0,   # Ethereum — cara, evitar salvo necesidad
 }
 
-# Red que el sistema usa por defecto para calcular el arbitraje.
-DEFAULT_NETWORK = "TRC20"
+# Red por defecto. "auto" = el sistema elige la red MÁS BARATA disponible para
+# cada ruta. (También podés fijar una: "TRC20", "BEP20", etc.)
+DEFAULT_NETWORK = "auto"
 
-# Override de comisión de retiro por exchange (en USDT), para la red por defecto.
-# Si un exchange no está acá, se usa NETWORK_FEES[red]. Clave = nombre base del
-# exchange (sin el sufijo "p2p"). Ajustá con los valores reales de tu cuenta.
+# Override de comisión de retiro por exchange (en USDT). Dos formas:
+#   - número  -> esa fee para cualquier red de ese exchange.
+#   - dict     -> fee por red; ADEMÁS define qué redes usa ese exchange, así
+#                 "auto" elige la más barata SOLO entre esas (las que el exchange
+#                 realmente soporta para retirar/depositar).
+# Si un exchange no está acá, se usan las redes/fees de NETWORK_FEES.
+# Clave = nombre base del exchange (sin el sufijo "p2p"). Verificá los valores
+# reales en la pantalla de "Retirar USDT" de cada exchange.
 WITHDRAWAL_FEE_OVERRIDES = {
-    # "binance": 1.0,
-    # "bybit":   1.0,
-    # "ripio":   2.0,
-    # "lemoncash": 1.5,
+    # "binance": {"TRC20": 1.0, "BEP20": 0.29},   # auto elegiría BEP20 (más barata)
+    # "bybit":   {"TRC20": 1.0, "BEP20": 0.50},
+    # "okx":     1.0,                              # número = misma fee en cualquier red
 }
 
 # --- Tus exchanges ----------------------------------------------------------
